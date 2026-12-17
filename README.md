@@ -6,6 +6,7 @@ Claude Code 用の個人スキル集です。このリポジトリはそのま�
 
 | スキル | 概要 |
 | --- | --- |
+| [brainstorming](skills/brainstorming/SKILL.md) | まだ漠然としたアイデアをユーザと壁打ちし、動機・ゴール・方向性・スコープを合意して、`orchestrated-planning` に渡すブリーフを `docs/briefs/` にまとめる |
 | [orchestrated-planning](skills/orchestrated-planning/SKILL.md) | 大きめのタスクを多角的に分析し、サブエージェントへの設計・調査の委任と敵対的レビューを経て `docs/plans/` に計画書をまとめる |
 | [orchestrated-execution](skills/orchestrated-execution/SKILL.md) | 計画書を専用ブランチ・worktree でタスクごとに実装し、各タスクのレビューと最終レビュー、レビュー対応で継ぎ接ぎになった修正をより簡潔な設計にまとめ直せないかの検討を経て、マージまたは PR 作成まで行う |
 
@@ -30,7 +31,7 @@ Claude Code 用の個人スキル集です。このリポジトリはそのま�
 /plugin install ecoskills@ecoskills
 ```
 
-インストール後は、計画づくりを頼むと `orchestrated-planning` が、`docs/plans/` の計画書の実行を頼むと `orchestrated-execution` が呼び出されます。`/ecoskills:orchestrated-planning` のように名前を指定して呼ぶこともできます。
+インストール後は、アイデアの壁打ちを頼むと `brainstorming` が、計画づくりを頼むと `orchestrated-planning` が、`docs/plans/` の計画書の実行を頼むと `orchestrated-execution` が呼び出されます。`/ecoskills:orchestrated-planning` のように名前を指定して呼ぶこともできます。
 
 ## ライセンス
 

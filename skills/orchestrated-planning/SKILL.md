@@ -34,6 +34,8 @@ Write the final plan document in the language the user is working in.
 
 ## Phase 1: Multi-angle analysis
 
+**Starting from a brief.** If the user brainstormed first, there is a brief under `docs/briefs/` (from the `brainstorming` skill); ask for it if the user mentions one without a path. Read it before anything else. Treat its decisions, scope, and constraints as premises: don't ask the user about them again, and carry them into the dossier as user instructions. Its open questions, risks, and assumptions become Phase 1 unknowns, and its hard-to-reverse choices point to long-term subtasks in Phase 3. If something you find contradicts the brief, raise it with the user rather than overriding it. The plan document must stand on its own, so carry everything the brief settled into it.
+
 Before doing anything else, analyze the task from the following angles and record the result as an analysis memo. Not every angle applies; pick the ones relevant to the task.
 
 - **Goal**: What counts as success? What is the real purpose behind the request?
