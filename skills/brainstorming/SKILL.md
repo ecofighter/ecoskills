@@ -29,13 +29,13 @@ The steps are a guide, not a fixed order. Go back to Step 2 when a challenge kno
 - **Concrete options over open questions.** "Should this sync in real time, or is a nightly batch fine?" is easier to answer than "What are the sync requirements?" When the choices are discrete, use `AskUserQuestion`; when the user needs room to explain, ask in text.
 - **Say what you think, and label it.** Offer your own view when it helps, marked as a suggestion, together with what would change it. Don't present a suggestion as a fact or as the obvious answer.
 - **Follow the user's energy, but name gaps.** If the user goes deep on one part, go with it, then point out what is still open before converging.
-- **Separate three kinds of statements** throughout, and keep them separate in the brief: what the user decided, what you suggested and the user accepted, and facts (with their source).
+- **Separate four kinds of statements** throughout, and keep them separate in the brief: what the user decided, what you suggested and the user accepted, what the user leans toward without deciding, and facts (with their source).
 
 ## Step 1: Frame
 
 Restate the idea in a sentence or two and ask whether that's it. People often start from a solution ("add a cache"); note it, but find the problem behind it before treating it as the goal.
 
-Ground the conversation lightly: read the README, the files the idea touches, and recent history, enough to talk about the real system instead of a hypothetical one. Keep it to a few minutes of reading. If an idea hinges on a fact that needs broader digging (how a subsystem works, what a library supports), you may send one quick question to a Sonnet researcher (`subagent_type: "ecoskills:researcher"`, `model: "sonnet"`, or `general-purpose` without the plugin) and keep talking meanwhile. Otherwise, write the question down as open; planning's context gathering will answer it.
+Ground the conversation lightly: note the branch and HEAD SHA (the brief records them, so planning can tell whether the facts went stale), then read the README, the files the idea touches, and recent history, enough to talk about the real system instead of a hypothetical one. Keep it to a few minutes of reading. If an idea hinges on a fact that needs broader digging (how a subsystem works, what a library supports), you may send one quick question to a Sonnet researcher (`subagent_type: "ecoskills:researcher"`, `model: "sonnet"`, or `general-purpose` without the plugin) and keep talking meanwhile. Otherwise, write the question down as open; planning's context gathering will answer it. Keep track of where each fact came from; the brief lists facts with their sources.
 
 ## Step 2: Diverge
 
@@ -65,9 +65,13 @@ Once the user leans toward a direction, stress-test it together:
 
 ## Step 4: Converge
 
-Write the brief to `docs/briefs/YYYY-MM-DD-<topic>.md`, following `references/brief-template.md`, in the language the user is working in. Keep it short: a page or two. It records decisions and their reasons, not the conversation.
+Write the brief to `docs/briefs/YYYY-MM-DD-<topic>.md`, following `references/brief-template.md`. Keep it short: a page or two. It records decisions and their reasons, not the conversation.
 
-Show the user the brief, or its key points, and ask them to confirm or correct it. Pay attention to the "decided" items: the next agent will treat them as settled and won't revisit them, so anything the user is unsure about belongs under open questions instead.
+**Write it in English**, even when the conversation is in another language. Its readers are `orchestrated-planning` and the agents it launches, whose prompts are in English and which quote brief items verbatim into their briefings. Record the user's working language in the header so that planning still writes the plan document and talks to the user in it.
+
+**Write it for agents that weren't there.** Every item carries a stable ID (SC, P, C, R, L, Q, A, F) and stands alone when quoted. Premises are decisions planning won't revisit; leanings stay with their open questions; facts carry a source and a confidence tag. The template's writing rules spell this out.
+
+Then ask the user to confirm it, in the user's language: summarize the premises, scope, and open questions (translating where the brief is in English), and ask for corrections. Pay most attention to the premises: planning treats them as settled, so anything the user is unsure about belongs under open questions instead. Once the user confirms, set the status to confirmed and keep the IDs fixed.
 
 Stop converging when the goal, the success criteria, the scope, and the direction are agreed. Unanswered questions are fine; they go in the brief for planning. If the user wants to stop earlier, write the brief with what you have and mark what is missing.
 

@@ -1,6 +1,6 @@
 {
   "name": "ecoskills",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Brainstorming, orchestrated planning, and execution skills with dedicated researcher, planner, reviewer, implementer, and advisor agents: brainstorming with the user, multi-angle planning with subagents and adversarial review, then plan execution in a dedicated worktree.",
   "license": "MIT",
   "author": {

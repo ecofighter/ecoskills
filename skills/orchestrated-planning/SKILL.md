@@ -34,7 +34,20 @@ Write the final plan document in the language the user is working in.
 
 ## Phase 1: Multi-angle analysis
 
-**Starting from a brief.** If the user brainstormed first, there is a brief under `docs/briefs/` (from the `brainstorming` skill); ask for it if the user mentions one without a path. Read it before anything else. Treat its decisions, scope, and constraints as premises: don't ask the user about them again, and carry them into the dossier as user instructions. Its open questions, risks, and assumptions become Phase 1 unknowns, and its hard-to-reverse choices point to long-term subtasks in Phase 3. If something you find contradicts the brief, raise it with the user rather than overriding it. The plan document must stand on its own, so carry everything the brief settled into it.
+**Starting from a brief.** If the user brainstormed first, there is a brief under `docs/briefs/` (from the `brainstorming` skill); ask for it if the user mentions one without a path. Read it before anything else. It is in English with stable IDs, so its items can be quoted as they are:
+
+| Brief item | Use in planning |
+|---|---|
+| Header: base SHA, user's working language | Check drift with `git diff <base>..HEAD` on the files its facts cite. Write the plan document and talk to the user in that language. |
+| SC (success criteria), Scope | The goal and scope of the analysis memo, and later §1–2 of the plan document. |
+| P (premises), C (constraints) | Settled: don't ask the user again. Put them in the dossier, and quote the relevant ones verbatim with their IDs under "Premises" in each briefing. |
+| R (directions set aside) | Quote the relevant ones under "Out of scope" in briefings, so agents don't revive them without cause. |
+| L (long-term candidates) | Candidates for Fable subtasks in Phase 3, unless a premise already settles them. |
+| Q (open questions) | By kind: *fact* → Phase 2 targets; *design* → Phase 3 subtasks; *user* → ask in Phase 1. Pass a leaning along as a leaning, not a premise. |
+| A (assumptions) | Phase 2 targets; check them before anything builds on them. |
+| F (facts) | Into the dossier with their tags. Re-check *Inferred* and *Could not confirm* ones, and any that drift may have touched. |
+
+If something you find contradicts a premise, raise it with the user rather than overriding it. The plan document must stand on its own, so carry everything the brief settled into it, and don't refer readers to the brief or its IDs.
 
 Before doing anything else, analyze the task from the following angles and record the result as an analysis memo. Not every angle applies; pick the ones relevant to the task.
 

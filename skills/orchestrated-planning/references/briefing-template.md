@@ -64,5 +64,6 @@ Completion criteria should be exact commands with exact expected results.
 - If code or configuration matters to the decision, quote the relevant section, not just the path.
 - Don't mix the orchestrator's opinions (e.g. "X seems better") into the context.
 - Keep output item 8 for subtasks that set long-term guidelines (normally the Fable ones) and drop it elsewhere. A reviewer and a later Sonnet agent check other subtasks against these criteria, so vague rules ("keep it maintainable") make the check useless.
+- If the task started from a brainstorming brief, quote its relevant premises (P-n) and constraints (C-n) verbatim with their IDs under "Premises", and the relevant set-aside directions (R-n) under "Out of scope". Pass the user's leaning on an open question as a leaning, not a premise.
 - For a subtask that builds on a guideline, quote that guideline's conformance criteria verbatim under "Premises" and give the path of the guideline's revised deliverable for its intent. A summary of the conclusion alone loses the scope and the rationale.
 - Give Fable richer context about long-term scope of impact (future extensions, maintainers, other systems); give Opus richer context about the concrete current state (code, existing guidelines).
