@@ -14,6 +14,7 @@ The plan document is committed on the branch only for execution and will be dele
 - Plan: <worktree path>/<plan path> (goals, success criteria, decisions, tasks)
 - Diff: `git -C <worktree path> diff <base-sha>...HEAD`. Commits: `git -C <worktree path> log --oneline <base-sha>..HEAD`
 - Execution log, with deviations and rejected review findings: <scratchpad>/execution-log.md
+- Fix inventory, the changes made in response to earlier reviews and advice: <scratchpad>/fix-inventory.md
 - Decisions made with the user during execution: <list, or "recorded in the plan">
 
 ## What to look for

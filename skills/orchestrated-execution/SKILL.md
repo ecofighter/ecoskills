@@ -1,6 +1,6 @@
 ---
 name: orchestrated-execution
-description: Executes a structured plan document (typically one under docs/plans/ that lists decisions, tasks, and completion criteria) task by task in a dedicated branch and git worktree — clarifying open points with the user first, splitting the plan into commit-sized units, delegating tasks to agents matched to each task's difficulty (Sonnet for precisely specified work, Opus for tasks that need judgment or subtle correctness) when context isolation helps, consulting an Opus or Fable advisor agent when a task hits a hard problem, putting every task through adversarial review by a fresh agent of the same tier, stopping to consult the user (and proposing a re-plan) when a serious contradiction surfaces, getting a final Opus review of the whole branch, and finally removing the plan document and merging or opening a PR. Use this whenever the user asks to implement, execute, or carry out a plan document, or says things like 「計画を実行して」「この計画書どおりに実装して」「docs/plans の計画を進めて」, even if they don't name this skill. Do not use for ad-hoc changes with no plan document.
+description: Executes a structured plan document (typically one under docs/plans/ that lists decisions, tasks, and completion criteria) task by task in a dedicated branch and git worktree — clarifying open points with the user first, splitting the plan into commit-sized units, delegating tasks to agents matched to each task's difficulty (Sonnet for precisely specified work, Opus for tasks that need judgment or subtle correctness) when context isolation helps, consulting an Opus or Fable advisor agent when a task hits a hard problem, putting every task through adversarial review by a fresh agent of the same tier, stopping to consult the user (and proposing a re-plan) when a serious contradiction surfaces, getting a final Opus review of the whole branch, checking whether the fixes piled up in response to reviews can be replaced by one simpler design, and finally removing the plan document and merging or opening a PR. Use this whenever the user asks to implement, execute, or carry out a plan document, or says things like 「計画を実行して」「この計画書どおりに実装して」「docs/plans の計画を進めて」, even if they don't name this skill. Do not use for ad-hoc changes with no plan document.
 ---
 
 # Orchestrated Execution
@@ -17,11 +17,13 @@ Phase 4  Execute each unit                          (this session, or a Sonnet/O
            └ hard problem mid-unit → consult an advisor (Opus, or Fable with the user's OK) → resume
            └ per unit: verify → commit → adversarial review (fresh agent of the unit's tier, effort medium) → fix
            └ serious problem → stop, consult the user, propose a re-plan
-Phase 5  Final review of the whole branch           (fresh Opus, effort medium) → fix
+Phase 5  Final review of the whole branch           (fresh Opus, effort medium)
+           └ consolidation review: can one simpler design replace the patchwork of review fixes? (fresh Opus, effort medium)
+           └ apply the consolidation (if any) and the remaining fixes → verify → re-review
 Phase 6  Remove the plan, merge or open a PR, clean up the worktree (each step confirmed with the user)
 ```
 
-Keep an **execution log** in the scratchpad directory: one row per unit with its status, difficulty tier, commit SHA, executor (self, or model and agent ID), review file, and outcome. Save every delegation brief and review result next to it as files. This lets work resume after the conversation context is summarized, and lets agents read artifacts by path.
+Keep an **execution log** in the scratchpad directory: one row per unit with its status, difficulty tier, commit SHA, executor (self, or model and agent ID), review file, and outcome. Keep a **fix inventory** (`fix-inventory.md`) next to it: one entry per change made because of a review finding or an advisor's advice, with an ID, the unit, the finding (with a link to its review file), what was changed, and the files touched. Phase 5.2 reads it to find patchwork. Save every delegation brief and review result next to them as files. This lets work resume after the conversation context is summarized, and lets agents read artifacts by path.
 
 **Agent types.** The ecoskills plugin ships one agent per delegated role:
 
@@ -111,7 +113,7 @@ When delegating, write the brief from `references/delegation-brief.md` to a file
 - **Keeping the advisor lean.** Write the request from `references/advisor-prompt.md` to a file. Pass paths and short excerpts rather than pasting logs and diffs. The prompt tells the advisor to save its own context: send broad searches, long logs, and reading many files to Sonnet or Haiku agents; use a `fork` (`subagent_type: "fork"`) when it wants to explore a hypothesis in depth without filling its own context; and do the reasoning and the final judgment itself.
 - **Limits.** Usually one consultation per problem, and two at most per unit. If the advice says the plan itself is wrong, or two consultations haven't resolved the problem, go to 4.4.
 
-Record each consultation in the log: unit, advisor model, request and advice file paths, and whether the advice worked. Tell the reviewer in 4.2 which advice the unit followed, so that a choice made on advice isn't flagged as unsanctioned.
+Record each consultation in the log: unit, advisor model, request and advice file paths, and whether the advice worked. When following the advice changed the code beyond what the plan specified (a workaround, an extra guard, a changed approach), add it to the fix inventory as well. Tell the reviewer in 4.2 which advice the unit followed, so that a choice made on advice isn't flagged as unsanctioned.
 
 **Escalating.** A Sonnet executor may report that a criterion can't be met, or come back with a result that misses the point of the unit. If the cause is the plan, that is 4.4. If a specific obstacle is the problem, consult an advisor first; that is cheaper than redoing the unit. If the unit as a whole turned out harder than rated, reclassify it as hard. Discard or reset the attempt (it is still uncommitted, or a single commit you can drop), and delegate it again to a fresh Opus executor (same agent type, `model: "opus"`). Give that agent the original brief plus the Sonnet report, so it doesn't repeat the same dead ends. Note the reclassification in the log.
 
@@ -145,7 +147,7 @@ For each finding, decide whether it is valid. Reviewers can be wrong; check agai
 
 If the same false finding recurs across units, add a scope note for it to the remaining review prompts rather than rejecting it again each time.
 
-- **Valid, local fix**: fix it yourself. If you delegated the unit, resume that agent with `SendMessage` (load it with `ToolSearch` if deferred), passing the review file path and the findings you accepted. The agent still has the unit's context. Amend the fix into the unit's commit, so that one unit stays one commit, and re-run the completion criteria.
+- **Valid, local fix**: fix it yourself. If you delegated the unit, resume that agent with `SendMessage` (load it with `ToolSearch` if deferred), passing the review file path and the findings you accepted. The agent still has the unit's context. Amend the fix into the unit's commit, so that one unit stays one commit, and re-run the completion criteria. Add the fix to the fix inventory. Keep the fix local even if you sense a cleaner design across units: Phase 5.2 looks at all the fixes together, when it can see the whole picture.
 - **Invalid**: note it in the log with the reason.
 - **Serious**: see 4.4.
 
@@ -167,13 +169,37 @@ Minor deviations that don't affect later units don't warrant stopping. Record th
 
 ## Phase 5: Final review of the whole branch
 
+### 5.1 Final review
+
 When all units are done, launch **a fresh Opus reviewer with effort medium** (`subagent_type: "ecoskills:reviewer"`, `model: "opus"`, `effort: "medium"`) using `references/final-review-prompt.md`. It reviews the entire branch diff (`git diff <base-sha>...HEAD`) against the plan:
 - whether the goals and success criteria are met;
 - consistency across units;
 - leftovers (debug code, temporary files, stale references);
 - correctness and quality issues that per-unit reviews can miss.
 
-Handle the findings as in 4.3. Fixes go in new commits, or are amended into the relevant unit's commit when they clearly belong there. Re-run the plan's overall verification afterwards. If the fixes were substantial, run the final review once more. If the review surfaces a serious problem, handle it as in 4.4.
+Judge each finding as in 4.3, but don't fix anything yet. Add the accepted findings to the fix inventory as pending, so that 5.2 can consider them before they turn into more patches. If the review surfaces a serious problem, handle it as in 4.4 first.
+
+### 5.2 Consolidation review
+
+Per-unit reviews see one commit at a time, so each fix in 4.3 went into the narrowest place that resolved its finding. Across a branch, such fixes can pile up into patchwork: special cases, extra flags, guards against states an earlier fix created, the same concern handled in several places. Several of them often trace back to one design choice that a single, simpler change would have avoided. Now that the whole branch is visible, check for that once.
+
+**Skip** this step when the fix inventory holds nothing but isolated, local fixes (typos, a missing test, one-line corrections with no ripple), or is empty. Note the skip and the reason in the log.
+
+Otherwise, launch **a fresh Opus reviewer with effort medium** (`subagent_type: "ecoskills:reviewer"`, `model: "opus"`, `effort: "medium"`) using `references/consolidation-review-prompt.md`. Give it the plan, the base SHA, the fix inventory, and the execution log, but not your own opinion of whether a redesign is needed. It groups related fixes and, for each group, either proposes one design that resolves every finding in it at once, or explains why the current form should stay. "No consolidation needed" is a normal outcome.
+
+Judge each proposal yourself against the code and the plan:
+- **Does it resolve every finding it claims to replace?** Check each inventory ID, pending ones included. Dropping what a fix secured is a regression, not a simplification.
+- **Is it simpler?** Specific special cases, parameters, or duplicated logic must go away. A redesign that only moves complexity elsewhere isn't worth the churn.
+- **Is it worth the cost now?** It touches committed, reviewed work. Adopt it when the patchwork would burden maintenance or later work. Skip it when the gain is cosmetic.
+- **Does it fit the plan?** A proposal within the plan's decisions and guidelines is yours to adopt. One that changes a plan decision goes to the user: show the proposal, the decision it changes, and the alternative of keeping the current form, and ask which to take. Record an adopted change as a deviation in the log. If it would affect the plan's long-term guidelines, handle it as in 4.4.
+
+Record each proposal and your decision in the log.
+
+### 5.3 Apply the fixes and re-check
+
+1. **Consolidation first.** Implement each adopted proposal as its own commit, with a message that names the fixes it replaces. Choose the executor and model as in 4.1; a consolidation is usually a hard unit. The brief includes the proposal, the inventory entries it replaces with their original findings, and the completion criteria of every unit it touches. Have it reviewed as in 4.2, at the tier of the work, with the replaced findings as the things to verify are still resolved.
+2. **Then the remaining final-review findings.** Fix the ones the consolidation didn't cover. Fixes go in new commits, or are amended into the relevant unit's commit when they clearly belong there.
+3. **Re-check.** Re-run the plan's overall verification. Run the final review (5.1) once more if a consolidation was applied or the fixes were substantial; don't run 5.2 again. If the review surfaces a serious problem, handle it as in 4.4.
 
 ## Phase 6: Finish
 
@@ -185,4 +211,5 @@ Handle the findings as in 4.3. Fixes go in new commits, or are amended into the 
    - what was implemented (units and SHAs, or the PR URL);
    - deviations from the plan, and why;
    - review findings that were rejected, and why;
+   - consolidations from 5.2: which fixes each replaced, and proposals that were declined, and why;
    - remaining manual steps the plan assigns to the user (e.g. checks on real hardware).
